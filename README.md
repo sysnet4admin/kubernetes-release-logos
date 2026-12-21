@@ -4,17 +4,19 @@ Every Kubernetes minor release logo, newest first. Click a thumbnail to open the
 
 The gallery below is generated from [`logos.tsv`](logos.tsv) by [`scripts/gen_gallery.py`](scripts/gen_gallery.py). Edit the TSV, not this section.
 
+Since v1.37, some logos are animated. Those have two links under the name: `svg` is the animated original and `png` is the still version.
+
 <!-- gallery:start -->
 <table>
   <tr>
-    <td align="center" width="33%"><a href="logos/v1.38.svg"><img src="thumbs/v1.38.png" width="240" alt="The Lotus of the Heart"></a><br><b>v1.38</b><br>The Lotus of the Heart</td>
-    <td align="center" width="33%"><a href="logos/v1.37.svg"><img src="thumbs/v1.37.png" width="240" alt="Garhwal"></a><br><b>v1.37</b><br>Garhwal</td>
-    <td align="center" width="33%"><a href="logos/v1.36.svg"><img src="thumbs/v1.36.png" width="240" alt="Haru"></a><br><b>v1.36</b><br>Haru</td>
+    <td align="center" width="33%"><a href="logos/v1.38.svg?raw=true"><img src="thumbs/v1.38.png" width="240" alt="The Lotus of the Heart"></a><br><b>v1.38</b><br>The Lotus of the Heart<br><a href="logos/v1.38.svg?raw=true">svg</a> | <a href="logos/v1.38.png">png</a></td>
+    <td align="center" width="33%"><a href="logos/v1.37.svg?raw=true"><img src="thumbs/v1.37.png" width="240" alt="Garhwal"></a><br><b>v1.37</b><br>Garhwal<br><a href="logos/v1.37.svg?raw=true">svg</a> | <a href="logos/v1.37.png">png</a></td>
+    <td align="center" width="33%"><a href="logos/v1.36.svg?raw=true"><img src="thumbs/v1.36.png" width="240" alt="Haru"></a><br><b>v1.36</b><br>Haru</td>
   </tr>
   <tr>
     <td align="center" width="33%"><a href="logos/v1.35.png"><img src="thumbs/v1.35.png" width="240" alt="Timbernetes"></a><br><b>v1.35</b><br>Timbernetes</td>
     <td align="center" width="33%"><a href="logos/v1.34.png"><img src="thumbs/v1.34.png" width="240" alt="O&#x27;WaW"></a><br><b>v1.34</b><br>O'WaW</td>
-    <td align="center" width="33%"><a href="logos/v1.33.svg"><img src="thumbs/v1.33.png" width="240" alt="Octarine"></a><br><b>v1.33</b><br>Octarine</td>
+    <td align="center" width="33%"><a href="logos/v1.33.svg?raw=true"><img src="thumbs/v1.33.png" width="240" alt="Octarine"></a><br><b>v1.33</b><br>Octarine</td>
   </tr>
   <tr>
     <td align="center" width="33%"><a href="logos/v1.32.png"><img src="thumbs/v1.32.png" width="240" alt="Penelope"></a><br><b>v1.32</b><br>Penelope</td>
@@ -29,7 +31,7 @@ The gallery below is generated from [`logos.tsv`](logos.tsv) by [`scripts/gen_ga
   <tr>
     <td align="center" width="33%"><a href="logos/v1.26.png"><img src="thumbs/v1.26.png" width="240" alt="Electrifying"></a><br><b>v1.26</b><br>Electrifying</td>
     <td align="center" width="33%"><a href="logos/v1.25.png"><img src="thumbs/v1.25.png" width="240" alt="Combiner"></a><br><b>v1.25</b><br>Combiner</td>
-    <td align="center" width="33%"><a href="logos/v1.24.svg"><img src="thumbs/v1.24.png" width="240" alt="Stargazer"></a><br><b>v1.24</b><br>Stargazer</td>
+    <td align="center" width="33%"><a href="logos/v1.24.svg?raw=true"><img src="thumbs/v1.24.png" width="240" alt="Stargazer"></a><br><b>v1.24</b><br>Stargazer</td>
   </tr>
   <tr>
     <td align="center" width="33%"><a href="logos/v1.23.png"><img src="thumbs/v1.23.png" width="240" alt="The Next Frontier"></a><br><b>v1.23</b><br>The Next Frontier</td>

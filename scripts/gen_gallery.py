@@ -241,6 +241,15 @@ def warn_if_unreadable(path: pathlib.Path, version: str, max_dark: float = 0.60)
               f"dark background, and consider treatment=keyline in logos.tsv")
 
 
+def link(path: str) -> str:
+    """Link target for an original.
+
+    SVGs open directly. GitHub's file page shows one without width and height
+    (v1.36, v1.37) at about 150px.
+    """
+    return f"{path}?raw=true" if path.endswith(".svg") else path
+
+
 def render(rows, cols, display_width):
     out = ["<table>"]
     for i in range(0, len(rows), cols):
@@ -250,11 +259,16 @@ def render(rows, cols, display_width):
             name = html.escape(r["codename"], quote=False)
             alt = html.escape(r["codename"], quote=True)
             ver = html.escape(r["version"], quote=False)
+            # An animated SVG has a still PNG committed beside it; link both.
+            still = pathlib.PurePosixPath(r["file"]).with_suffix(".png").as_posix()
+            both = ""
+            if r["file"].endswith(".svg") and (ROOT / still).exists():
+                both = f'<br><a href="{link(r["file"])}">svg</a> | <a href="{still}">png</a>'
             out.append(
                 f'    <td align="center" width="{100 // cols}%">'
-                f'<a href="{r["file"]}">'
+                f'<a href="{link(r["file"])}">'
                 f'<img src="thumbs/{ver}.png" width="{display_width}" alt="{alt}">'
-                f"</a><br><b>{ver}</b><br>{name}</td>"
+                f"</a><br><b>{ver}</b><br>{name}{both}</td>"
             )
         for _ in range(cols - len(chunk)):
             out.append(f'    <td align="center" width="{100 // cols}%"></td>')

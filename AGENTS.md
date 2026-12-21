@@ -6,14 +6,15 @@ This is the single source of truth; `CLAUDE.md` only imports this file.
 ## What this repository is
 
 A collection of Kubernetes release logos. Each minor release has one image file
-in `logos/` named `vX.YY.<ext>` (`.png`, `.svg`, or `.jpeg`), and `README.md`
-shows every release newest-first as a thumbnail gallery.
+in `logos/` named `vX.YY.<ext>` (`.png`, `.svg`, or `.jpeg`). A release whose SVG
+is animated has two, the SVG and a still `vX.YY.png`. `README.md` shows every
+release newest-first as a thumbnail gallery.
 
 There is no test suite and no package manifest. The only tooling is
 `scripts/gen_gallery.py`. Do not add a package manager or a framework.
 
 The README gallery is a generated HTML table, not hand-written markdown. Full
-logos total about 31 MB, so the README links to them rather than embedding them;
+logos total about 41 MB, so the README links to them rather than embedding them;
 it embeds the 400px thumbnails (about 3.8 MB total) instead.
 
 ## Layout
@@ -24,7 +25,7 @@ it embeds the 400px thumbnails (about 3.8 MB total) instead.
 | `README.md` | Generated gallery. Newest release first. Do not hand-edit the gallery block. |
 | `scripts/gen_gallery.py` | Builds `thumbs/` and rewrites the README gallery from `logos.tsv`. |
 | `thumbs/vX.YY.png` | 400px thumbnail, generated. Committed so the README renders. |
-| `logos/vX.YY.<ext>` | Full-resolution logo for one minor release. Added by hand. |
+| `logos/vX.YY.<ext>` | Full-resolution logo for one minor release. Added by hand. An animated SVG has a still `.png` beside it. |
 | `CONTRIBUTING.md` | Human-facing contribution guide. |
 | `.github/workflows/pr-author-check.yml` | Fails a PR when commits are authored by a bot account. |
 
@@ -73,6 +74,15 @@ grep -oE '<(path|polygon|circle|ellipse|rect|image)\b' "logos/v${minor}.svg" | s
 If `<image` is the only thing listed, the file is a PNG in an SVG wrapper. Use
 the official PNG instead when it is larger. v1.35 is the case to remember; see
 the traps below.
+
+Check whether it moves, too:
+
+```bash
+grep -cE '<animate|@keyframes' "logos/v${minor}.svg"   # 0 means still
+```
+
+If it does, commit the official still as `logos/v${minor}.png` as well. See
+"Animated logos" below.
 
 If the blog does not ship an SVG, fall back to the PNG on the post or to
 [`sig-release`](https://github.com/kubernetes/sig-release/tree/master/releases)
@@ -174,6 +184,28 @@ an old commit.
 - v1.24's SVG mixes vector shapes with 15 embedded PNG layers, drawn at the same
   2000px scale as the official PNG. The two look the same, so there is no reason
   to swap it.
+
+### Animated logos
+
+The official SVG has been animated since v1.37. v1.37 cycles from day to night
+every 37 seconds, and v1.38 redraws its line every 18.5 seconds. Every SVG before
+that is still. Nothing upstream says the pattern will continue, so check each
+release.
+
+An animated SVG cannot stand in for a still logo, so the official PNG is
+committed next to it under the same name. Take the largest one upstream: the
+v1.37 post has a 1200x1156 PNG, but `sig-release` has `k8s-v1.37-day.png` at
+2048x2048, which is the one used here. When both files exist, `gen_gallery.py`
+adds `svg | png` links under the codename. `logos.tsv` names only the SVG.
+
+The gallery keeps showing the PNG thumbnail on purpose. Embedding the SVG would
+show v1.38 half-drawn almost half of the time, and v1.37 keeps about half a CPU
+core busy while it is on screen (Chrome on an Apple M2).
+
+Every SVG link ends in `?raw=true`, which opens the file directly. GitHub's file
+page shows an SVG without `width` and `height` at about 150px, which is what
+happens to v1.36 and v1.37. Do not add those attributes to the file instead;
+originals stay as published.
 
 ### Thumbnail backgrounds
 

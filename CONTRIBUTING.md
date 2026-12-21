@@ -5,7 +5,7 @@ Thanks for helping keep this Kubernetes release logo collection up to date! This
 ## Adding a new release logo
 
 1. Download the official SVG/PNG logo from the Kubernetes release blog post or the [`sig-release`](https://github.com/kubernetes/sig-release/tree/master/releases) repository.
-2. Commit the file as `logos/vX.YY.<ext>` (e.g. `logos/v1.36.svg`).
+2. Commit the file as `logos/vX.YY.<ext>` (e.g. `logos/v1.36.svg`). If the SVG is animated, as it has been since v1.37, also commit the official still PNG as `logos/vX.YY.png`. The gallery then links both.
 3. Add one row to `logos.tsv` (tab-separated). The fourth field is optional:
    ```
    vX.YY<TAB><Codename><TAB>logos/vX.YY.<ext><TAB>
