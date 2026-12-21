@@ -12,7 +12,7 @@ The gallery below is generated from [`logos.tsv`](logos.tsv) by [`scripts/gen_ga
     <td align="center" width="33%"><a href="logos/v1.36.svg"><img src="thumbs/v1.36.png" width="240" alt="Haru"></a><br><b>v1.36</b><br>Haru</td>
   </tr>
   <tr>
-    <td align="center" width="33%"><a href="logos/v1.35.svg"><img src="thumbs/v1.35.png" width="240" alt="Timbernetes"></a><br><b>v1.35</b><br>Timbernetes</td>
+    <td align="center" width="33%"><a href="logos/v1.35.png"><img src="thumbs/v1.35.png" width="240" alt="Timbernetes"></a><br><b>v1.35</b><br>Timbernetes</td>
     <td align="center" width="33%"><a href="logos/v1.34.png"><img src="thumbs/v1.34.png" width="240" alt="O&#x27;WaW"></a><br><b>v1.34</b><br>O'WaW</td>
     <td align="center" width="33%"><a href="logos/v1.33.svg"><img src="thumbs/v1.33.png" width="240" alt="Octarine"></a><br><b>v1.33</b><br>Octarine</td>
   </tr>

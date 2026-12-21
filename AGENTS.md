@@ -64,6 +64,16 @@ Confirm it downloaded as SVG and not an HTML error page:
 file "logos/v${minor}.svg"   # expect: SVG Scalable Vector Graphics image
 ```
 
+Then look at what is inside it. An `.svg` extension does not mean vector artwork:
+
+```bash
+grep -oE '<(path|polygon|circle|ellipse|rect|image)\b' "logos/v${minor}.svg" | sort | uniq -c
+```
+
+If `<image` is the only thing listed, the file is a PNG in an SVG wrapper. Use
+the official PNG instead when it is larger. v1.35 is the case to remember; see
+the traps below.
+
 If the blog does not ship an SVG, fall back to the PNG on the post or to
 [`sig-release`](https://github.com/kubernetes/sig-release/tree/master/releases)
 under `releases/release-<X.YY>/`, and name the file with the matching extension.
@@ -158,6 +168,12 @@ an old commit.
   line, which exceeds libxml2's text-node limit and so fails in `rsvg-convert`.
   Its Devanagari numerals sit outside the viewBox and never render. The official
   300dpi PNG is kept instead, for provenance and because the script can process it.
+- v1.35's official `k8s135-timbernetes.svg` is the same trap. It has no shapes and
+  wraps one 953x942 PNG, while the official PNG is 2048x2048. This repo used the
+  SVG from 2026-08-27 to 2026-12-21, and the full-size logo was blurry. Keep the PNG.
+- v1.24's SVG mixes vector shapes with 15 embedded PNG layers, drawn at the same
+  2000px scale as the official PNG. The two look the same, so there is no reason
+  to swap it.
 
 ### Thumbnail backgrounds
 
