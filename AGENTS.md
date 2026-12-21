@@ -23,8 +23,9 @@ it embeds the 400px thumbnails (about 3.8 MB total) instead.
 |---|---|
 | `logos.tsv` | Source of truth: one row per release (`version`, `codename`, `file`). |
 | `README.md` | Generated gallery. Newest release first. Do not hand-edit the gallery block. |
-| `scripts/gen_gallery.py` | Builds `thumbs/` and rewrites the README gallery from `logos.tsv`. |
+| `scripts/gen_gallery.py` | Builds `thumbs/` and `view/`, and rewrites the README gallery from `logos.tsv`. |
 | `thumbs/vX.YY.png` | 400px thumbnail, generated. Committed so the README renders. |
+| `view/vX.YY.md` | Page that shows an SVG logo at full width, generated. The gallery links SVGs here. |
 | `logos/vX.YY.<ext>` | Full-resolution logo for one minor release. Added by hand. An animated SVG has a still `.png` beside it. |
 | `CONTRIBUTING.md` | Human-facing contribution guide. |
 | `.github/workflows/pr-author-check.yml` | Fails a PR when commits are authored by a bot account. |
@@ -202,10 +203,17 @@ The gallery keeps showing the PNG thumbnail on purpose. Embedding the SVG would
 show v1.38 half-drawn almost half of the time, and v1.37 keeps about half a CPU
 core busy while it is on screen (Chrome on an Apple M2).
 
-Every SVG link ends in `?raw=true`, which opens the file directly. GitHub's file
-page shows an SVG without `width` and `height` at about 150px, which is what
-happens to v1.36 and v1.37. Do not add those attributes to the file instead;
-originals stay as published.
+### Where links open
+
+Every link stays inside GitHub, and every logo opens at about the same size. PNG
+and JPEG link to the file, which GitHub shows at full width. An SVG links to
+`view/vX.YY.md`, a generated page that embeds it at `width="100%"`, because
+GitHub shows an SVG file at the size it declares: 590px for v1.38, and about
+150px for v1.36 and v1.37, which declare none.
+
+Two shortcuts do not work. Linking the file with `?raw=true` opens a bare page
+without GitHub's menu, so SVG and PNG logos behave differently. Adding `width`
+and `height` to the SVG changes the original, which stays as published.
 
 ### Thumbnail backgrounds
 
@@ -316,7 +324,8 @@ to skip all of this.
 - One logo per change. Do not bundle unrelated cleanups (header normalization,
   `.gitignore` edits, README rewording) into a logo PR; those go in separate PRs.
 - Do not hand-edit the README gallery block between the `<!-- gallery:start -->`
-  and `<!-- gallery:end -->` markers. Edit `logos.tsv` and rerun the script.
+  and `<!-- gallery:end -->` markers, or anything in `view/`. Edit `logos.tsv` and
+  rerun the script.
 - Do not rewrite existing codenames. Older entries use varied wording on purpose,
   since they match the official release names.
 - Do not re-encode, resize, or optimize the full-resolution image files. The

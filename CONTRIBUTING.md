@@ -14,7 +14,7 @@ Thanks for helping keep this Kubernetes release logo collection up to date! This
    ```bash
    python3 scripts/gen_gallery.py
    ```
-5. Commit `logos.tsv`, the new `thumbs/vX.YY.png`, and the updated `README.md`.
+5. Commit `logos.tsv`, the new `thumbs/vX.YY.png`, the updated `README.md`, and `view/vX.YY.md` if the logo is an SVG.
 
 The README gallery between the `<!-- gallery:start -->` and `<!-- gallery:end -->`
 markers is generated. Edit `logos.tsv` instead; hand edits there get overwritten.
