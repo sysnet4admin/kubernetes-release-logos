@@ -11,7 +11,7 @@ jobs:
   check-authors:
     runs-on: ubuntu-latest
     steps:
-      - name: Detect bot-authored commits and comment
+      - name: Detect commits that credit a bot or AI tool and comment
         env:
           GH_TOKEN: ${{ github.token }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
@@ -19,42 +19,55 @@ jobs:
         run: |
           set -euo pipefail
 
-          # Bots permitted to author commits in this repo (extend as needed)
-          ALLOWED='dependabot\[bot\]|github-actions\[bot\]|renovate\[bot\]'
+          # Prints one line per problem, for commit authors and message trailers.
+          # AI tools are matched by the address they commit with, not by name,
+          # because Claude is also a first name. Extend the lists as needed.
+          formatted=$(gh api "repos/${REPO}/pulls/${PR_NUMBER}/commits" --paginate --jq '.[]' | jq -r '
+            # Bots permitted to author commits in this repo
+            def allowed: test("(^|[ <+])(dependabot|github-actions|renovate)\\[bot\\]"; "i");
+            def tool:
+              (test("\\[bot\\]"; "i") and (allowed | not))
+              or test("<(noreply@(anthropic|openai)\\.com|noreply@opencode\\.ai|cursoragent@cursor\\.com|aider@aider\\.chat|([0-9]+\\+)?copilot@users\\.noreply\\.github\\.com)>"; "i");
+            # Assisted-by usually names a tool without an address
+            def ai_trailer:
+              (test("^(co-authored-by|co-developed-by|signed-off-by)\\s*:"; "i") and tool)
+              or (test("^(assisted-by|generated-by)\\s*:"; "i") and (tool or (test("@") | not)));
+            def show: "`" + (gsub("[`[:cntrl:]]"; "") | .[0:120]) + "`";
 
-          flagged=$(gh api "repos/${REPO}/pulls/${PR_NUMBER}/commits" --paginate \
-            --jq '.[] | "\(.sha[0:7])|\(.commit.author.name)|\(.commit.author.email)"' \
-            | awk -F'|' -v allowed="^(${ALLOWED})$" '
-                $2 ~ /\[bot\]$/ && $2 !~ allowed { print }
-              ')
+            .sha[0:7] as $sha
+            | ("\(.commit.author.name) <\(.commit.author.email)>"
+                | select(tool) | "- `\($sha)` author: \(show)"),
+              (.commit.message | split("\n")[] | gsub("^\\s+|\\s+$"; "")
+                | select(ai_trailer) | "- `\($sha)` trailer: \(show)")
+          ')
 
           marker='<!-- pr-author-check -->'
 
           existing=$(gh api "repos/${REPO}/issues/${PR_NUMBER}/comments" \
             --jq ".[] | select(.body | contains(\"${marker}\")) | .id" | head -1)
 
-          if [ -z "$flagged" ]; then
-            echo "No bot-authored commits found."
+          if [ -z "$formatted" ]; then
+            echo "No commit credits a bot or AI tool."
             if [ -n "$existing" ]; then
               gh api -X PATCH "repos/${REPO}/issues/comments/${existing}" \
-                -f body="${marker}"$'\n'"All commits are authored by humans. Thanks!" >/dev/null
+                -f body="${marker}"$'\n'"All commits are credited to people only. Thanks!" >/dev/null
             fi
             exit 0
           fi
 
-          formatted=$(echo "$flagged" | awk -F'|' '{ printf "- `%s` author: `%s` <%s>\n", $1, $2, $3 }')
+          echo "$formatted"
 
-          body=$(cat <<EOF
+          cat > body.md <<EOF
           ${marker}
-          ## Bot-authored commits detected
+          ## A bot or AI tool is credited in this PR
 
-          The following commit(s) in this PR are authored by an AI tool / bot account rather than by you:
+          These commits name a bot or AI tool as author, or credit one in the message:
 
           ${formatted}
 
-          When this PR is merged, that bot identity gets recorded in this repository's Contributors list and is hard to remove (it requires a manual cache rebuild via GitHub Support).
+          AI tools are welcome here, but the commits should be yours alone. After a merge, a bot identity can end up in this repository's Contributors list and is hard to remove (it requires a manual cache rebuild via GitHub Support).
 
-          Please re-author these commits to yourself before merging:
+          For an \`author\` line, re-author the commit to yourself:
 
           \`\`\`bash
           # For the most recent commit:
@@ -62,24 +75,24 @@ jobs:
 
           # For multiple commits (replace <base> with your branch's base, e.g. origin/main):
           git rebase <base> --exec 'git commit --amend --reset-author --no-edit'
-
-          git push --force-with-lease
           \`\`\`
 
-          Then verify with: \`git log --format='%an <%ae>' -n 5\`
+          For a \`trailer\` line, delete that line from the commit message with \`git commit --amend\`, or mark older commits as \`reword\` in \`git rebase -i <base>\`.
 
-          See [CONTRIBUTING.md](../blob/main/CONTRIBUTING.md#a-note-on-ai-assisted-contributions) for details. Thanks!
+          Then run \`git push --force-with-lease\` and check the result with \`git log -n 5\`.
+
+          See [CONTRIBUTING.md](../blob/main/CONTRIBUTING.md#ai-assisted-contributions) for details. Thanks!
           EOF
-          )
 
+          # There is no checkout, so gh needs to be told which repository this is.
           if [ -n "$existing" ]; then
             echo "Updating existing comment ${existing}"
-            gh api -X PATCH "repos/${REPO}/issues/comments/${existing}" -f body="$body" >/dev/null
+            gh api -X PATCH "repos/${REPO}/issues/comments/${existing}" -F body=@body.md >/dev/null
           else
             echo "Posting new comment"
-            gh pr comment "$PR_NUMBER" --body "$body"
+            gh pr comment "$PR_NUMBER" --repo "$REPO" --body-file body.md
           fi
 
           # Fail the check so the warning shows red on the PR
-          echo "Bot-authored commits found - failing check to surface the warning."
+          echo "A bot or AI tool is credited - failing check to surface the warning."
           exit 1

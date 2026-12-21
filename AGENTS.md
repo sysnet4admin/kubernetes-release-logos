@@ -28,7 +28,7 @@ it embeds the 400px thumbnails (about 3.8 MB total) instead.
 | `view/vX.YY.md` | Page that shows an SVG logo at full width, generated. The gallery links SVGs here. |
 | `logos/vX.YY.<ext>` | Full-resolution logo for one minor release. Added by hand. An animated SVG has a still `.png` beside it. |
 | `CONTRIBUTING.md` | Human-facing contribution guide. |
-| `.github/workflows/pr-author-check.yml` | Fails a PR when commits are authored by a bot account. |
+| `.github/workflows/pr-author-check.yml` | Fails a PR when a commit is authored by, or credits, a bot or AI tool. |
 
 ## Adding a release logo
 
@@ -341,6 +341,11 @@ account. Bot identities that land in `main` leak into the repository's
 Contributors list and can only be removed by a manual cache rebuild through
 GitHub Support.
 
+Do not credit an AI tool in the message either. Leave out `Co-authored-by`,
+`Assisted-by` and similar trailers for one, even if your tool adds them by
+default. The contributor has to understand the change and be able to explain it;
+see `CONTRIBUTING.md`.
+
 Before pushing, re-author AI-generated commits:
 
 ```bash
@@ -349,6 +354,12 @@ git commit --amend --reset-author --no-edit
 git rebase <base> --exec 'git commit --amend --reset-author --no-edit'
 ```
 
-Verify with `git log --format='%an <%ae>' -n 5`. `pr-author-check.yml` fails the
-PR and posts a comment when it finds a `[bot]` author outside the allowlist
-(`dependabot`, `github-actions`, `renovate`).
+Verify with `git log -n 5`. `pr-author-check.yml` fails the PR and posts a comment
+when a commit author or trailer names a bot outside the allowlist (`dependabot`,
+`github-actions`, `renovate`) or an AI tool. It matches tools by the address they
+commit with, not by name, because Claude is also a first name.
+
+The check runs on `pull_request_target`, which GitHub has blocked by default in
+public repositories since 2026-12-02. An Actions policy (Settings > Actions >
+Policies) allows it for that one file. If the file is renamed or its trigger
+changes, update the policy too, or the check stops with `startup_failure`.
