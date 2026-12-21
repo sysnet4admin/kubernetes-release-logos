@@ -301,8 +301,8 @@ the thumbnail on a dark background and decide between `keyline` and `reviewed`.
 Composite the thumbnail over magenta as well: a hole punched in the artwork is
 invisible on white and easy to miss on dark, but obvious against a colour the
 logo does not contain.
-Use `--keyline N` to change the band width (default 5px) and `--keep-background`
-to skip all of this.
+Use `--keyline <fraction>` to change the default band width (0.04 of the longest
+side) and `--keep-background` to skip all of this.
 
 ### Known quirks
 
@@ -310,7 +310,8 @@ to skip all of this.
   original as published; the thumbnail is what the README displays.
 - `gen_gallery.py` exits with `missing image: ...` when `logos.tsv` names a file
   that is not committed yet. That is the intended signal, not a bug.
-- Nothing runs in CI. There used to be a scheduled job that opened a draft PR
+- Nothing in CI builds the gallery or watches for releases. The only workflow is
+  the PR author check. There used to be a scheduled job that opened a draft PR
   when a new minor shipped; it was removed on 2026-08-27 after 64 runs that
   opened no PRs. GitHub stops scheduled workflows after 60 days without a commit,
   and this repo goes about four months between releases, so it was reliably
