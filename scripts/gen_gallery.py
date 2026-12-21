@@ -7,7 +7,7 @@ logos.tsv is the source of truth: one row per release, newest first is not
 required (this script sorts by version descending). Thumbnails are written to
 thumbs/vX.YY.png and are only rebuilt when missing or older than the source.
 
-Requires: rsvg-convert (SVG sources) and sips (macOS, raster sources).
+Requires: Pillow, plus rsvg-convert (librsvg) to turn SVG sources into PNG.
 """
 import argparse
 import collections
@@ -233,7 +233,10 @@ def warn_if_unreadable(path: pathlib.Path, version: str, max_dark: float = 0.60)
         from PIL import Image
     except ImportError:
         return
-    px = [p for p in Image.open(path).convert("RGBA").get_flattened_data() if p[3] >= 200]
+    im = Image.open(path).convert("RGBA")
+    # Pillow 12.1 renamed getdata() to get_flattened_data()
+    pixels = im.get_flattened_data() if hasattr(im, "get_flattened_data") else im.getdata()
+    px = [p for p in pixels if p[3] >= 200]
     if not px:
         return
     dark = sum(1 for p in px if 0.299 * p[0] + 0.587 * p[1] + 0.114 * p[2] < 70)
